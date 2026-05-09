@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kowi</title>
+  <style>
+    :root {
+      --bg-color: #050505;
+      --panel-bg: #0f0f0f;
+      --surface-bg: #070707;
+      --seg-off: #1f1f1f;
+      --seg-off-border: #2b2b2b;
+      
+      /* Alpha (Letters) */
+      --seg-on-alpha: #ffaa00;
+      --glow-alpha: rgba(255, 170, 0, 0.85);
+      
+      /* Numeric (Numbers) */
+      --seg-on-num: #00f2ff;
+      --glow-num: rgba(0, 242, 255, 0.85);
+      
+      /* Special (Punctuation) */
+      --seg-on-special: #e0e0e0;
+      --glow-special: rgba(224, 224, 224, 0.85);
+      
+      --text: #eeeeee;
+      --muted: #777777;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top, rgba(0, 242, 255, 0.12), transparent 30rem),
+        radial-gradient(circle at bottom, rgba(255, 170, 0, 0.08), transparent 28rem),
+        var(--bg-color);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 18px 40px;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      text-transform: uppercase;
+      letter-spacing: 8px;
+      margin: 0;
+      font-size: clamp(2.1rem, 8vw, 5.2rem);
+      background: linear-gradient(90deg, var(--seg-on-alpha), #fff2b0, var(--seg-on-num));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+    }
+
+    .controls {
+      width: min(920px, 100%);
+      background: linear-gradient(180deg, rgba(20, 20, 20, 0.96), rgba(10, 10, 10, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow:
+        0 22px 80px rgba(0, 0, 0, 0.48),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      margin-bottom: 22px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 116px;
+      resize: vertical;
+      padding: 16px;
+      background: #000;
+      border: 1px solid #333;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      line-height: 1.45;
+      letter-spacing: 0.03em;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      border-color: rgba(0, 242, 255, 0.65);
+      box-shadow:
+        0 0 15px rgba(0, 242, 255, 0.18),
+        inset 0 0 20px rgba(0, 242, 255, 0.05);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle,
+    .select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #bbbbbb;
+      font-size: 0.9rem;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    select {
+      background: #050505;
+      color: #eeeeee;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, #161616, #0e0e0e);
+      color: #f3f3f3;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: rgba(0, 242, 255, 0.35);
+      box-shadow: 0 0 14px rgba(0, 242, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .surface {
+      width: min(1200px, 100%);
+      min-height: 250px;
+      background: 
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(10, 10, 10, 0.98), rgba(5, 5, 5, 0.98));
+      background-size: 14px 14px, 100% 100%;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 24px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+        0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      min-height: 180px;
+    }
+
+    .empty-state {
+      color: #666;
+      text-align: center;
+      letter-spacing: 0.08em;
+      margin: 70px 0;
+      font-size: 0.92rem;
+    }
+
+    .glyph-wrap {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      animation: rise 150ms ease-out both;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(7px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .char-hint {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      font-family: monospace;
+      color: rgba(255, 210, 90, 0.72);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .char-hint.num {
+      color: var(--seg-on-num);
+    }
+
+    .char-hint.spec {
+      color: var(--seg-on-special);
+    }
+
+    @keyframes hardware-flicker {
+      0%, 93%, 96%, 98%, 100% {
+        opacity: 1;
+        filter: brightness(1);
+      }
+
+      94% {
+        opacity: 0.2;
+        filter: brightness(0.3);
+      }
+
+      97% {
+        opacity: 0.6;
+        filter: brightness(0.7);
+      }
+    }
+
+    .seg-alpha,
+    .seg-num,
+    .seg-spec {
+      position: absolute;
+      background-color: var(--seg-off);
+      border: 1px solid var(--seg-off-border);
+      opacity: 0.48;
+      transition: 0.2s;
+    }
+
+    .seg-alpha.active {
+      background-color: var(--seg-on-alpha);
+      border-color: rgba(255, 210, 90, 0.72);
+      opacity: 1;
+      box-shadow: 0 0 7px rgba(255, 170, 0, 0.78), 0 0 12px var(--glow-alpha);
+      animation: hardware-flicker 7s infinite;
+    }
+
+    .seg-num.active {
+      background-color: var(--seg-on-num);
+      border-color: rgba(125, 250, 255, 0.72);
+      opacity: 1;
+      box-shadow: 0 0 7px rgba(0, 242, 255, 0.82), 0 0 12px var(--glow-num);
+      animation: hardware-flicker 7s infinite;
+    }
+
+    .seg-spec.active {
+      background-color: var(--seg-on-special);
+      border-color: rgba(255, 255, 255, 0.72);
+      opacity: 1;
+      box-shadow: 0 0 7px rgba(224, 224, 224, 0.82), 0 0 12px var(--glow-special);
+      animation: hardware-flicker 7s infinite;
+    }
+
+    /* --- 7-SEGMENT LETTER STYLE --- */
+    .alpha-container {
+      position: relative;
+      width: 60px;
+      height: 100px;
+    }
+
+    .h-alpha {
+      width: 38px;
+      height: 8px;
+      clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+    }
+
+    .v-alpha {
+      width: 8px;
+      height: 38px;
+      clip-path: polygon(0 10%, 50% 0, 100% 10%, 100% 90%, 50% 100%, 0 90%);
+    }
+
+    .as-6 { top: 0; left: 11px; }
+    .as-4 { top: 6px; left: 0; }
+    .as-5 { top: 6px; right: 0; }
+    .as-7 { top: 46px; left: 11px; }
+    .as-2 { bottom: 6px; left: 0; }
+    .as-3 { bottom: 6px; right: 0; }
+    .as-1 { bottom: 0; left: 11px; }
+
+    /* --- 5-SEGMENT DIAMOND STYLE --- */
+    .num-container {
+      position: relative;
+      width: 80px;
+      height: 100px;
+    }
+
+    .diag {
+      width: 50px;
+      height: 8px;
+    }
+
+    .ns-1 {
+      top: 22px;
+      left: -2px;
+      transform: rotate(-45deg);
+      clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+    }
+
+    .ns-2 {
+      top: 22px;
+      right: -2px;
+      transform: rotate(45deg);
+      clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+    }
+
+    .ns-3 {
+      top: 46px;
+      left: 15px;
+      width: 50px;
+      height: 8px;
+      clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+    }
+
+    .ns-4 {
+      bottom: 22px;
+      left: -2px;
+      transform: rotate(45deg);
+      clip-path: polygon(15% 0, 85% 0, 100% 100%, 0% 100%);
+    }
+
+    .ns-5 {
+      bottom: 22px;
+      right: -2px;
+      transform: rotate(-45deg);
+      clip-path: polygon(15% 0, 85% 0, 100% 100%, 0% 100%);
+    }
+
+    /* --- 6-SEGMENT DATA STACK STYLE --- */
+    .special-container {
+      position: relative;
+      width: 40px;
+      height: 100px;
+    }
+
+    .sp-stack {
+      left: 8px;
+      width: 24px;
+      height: 8px;
+      clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+    }
+
+    .ss-0 { top: 6px; }
+    .ss-1 { top: 22px; }
+    .ss-2 { top: 38px; }
+    .ss-3 { top: 54px; }
+    .ss-4 { top: 70px; }
+    .ss-5 { top: 86px; }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 28px 12px 40px;
+      }
+
+      h1 {
+        letter-spacing: 4px;
+      }
+
+      .surface {
+        padding: 16px;
+      }
+    }
+    .glow-only .seg-alpha:not(.active),
+    .glow-only .seg-num:not(.active),
+    .glow-only .seg-spec:not(.active) {
+      opacity: 0;
+      border-color: transparent;
+      background-color: transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h1>Kowi</h1>
+  </div>
+
+  <div class="controls">
+    <textarea id="userInput" placeholder="Type here..." autocomplete="off" autofocus></textarea>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label class="toggle">
+          <input type="checkbox" id="showHints" />
+          Show hints
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="bgTransparent" />
+          Transparent
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="glowOnly" />
+          Glow only
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="wordWrap" />
+          Word wrap
+        </label>
+
+        <label class="select-label">
+          Scale
+          <select id="exportScale">
+            <option value="2">2x</option>
+            <option value="4" selected>4x</option>
+            <option value="8">8x</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toolbar-right">
+        <button id="clearBtn">Clear</button>
+        <button id="copyBtn">Copy Image</button>
+        <button id="exportBtn">Export PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="surface" id="surface">
+    <div id="stage" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const input = document.getElementById("userInput");
+    const stage = document.getElementById("stage");
+    const showHints = document.getElementById("showHints");
+    const bgTransparent = document.getElementById("bgTransparent");
+    const glowOnly = document.getElementById("glowOnly");
+    const exportScaleSelect = document.getElementById("exportScale");
+    const clearBtn = document.getElementById("clearBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const wordWrap = document.getElementById("wordWrap");
+
+    const METRICS = {
+      alphaWidth: 60,
+      numWidth: 80,
+      specWidth: 40,
+      glyphHeight: 100,
+      tracking: 10,
+      spaceWidth: 34,
+      lineGap: 22,
+      hintGap: 8,
+      hintHeight: 14,
+      padding: 24
+    };
+
+    // --- CHARACTER MAPPING ---
+    const typeOfChar = ch => {
+      if (/[A-Za-z]/.test(ch)) return "alpha";
+      if (/[0-9]/.test(ch)) return "num";
+      if (ch === " ") return "space";
+      if (ch === "\n") return "newline";
+      return "special";
+    };
+
+    const widthOfChar = ch => {
+      const t = typeOfChar(ch);
+
+      if (t === "alpha") return METRICS.alphaWidth;
+      if (t === "num") return METRICS.numWidth;
+      if (t === "special") return METRICS.specWidth;
+      if (t === "space") return METRICS.spaceWidth;
+
+      return 18;
+    };
+
+    function getDigitMask(numStr) {
+      const val = parseInt(numStr, 10);
+
+      // Zero cannot be empty, otherwise numbers like 9000 look like 9.
+      return val === 0 ? 0b11011 : val;
+    }
+
+    const SPECIAL_MAP = {
+      "_": [5],
+      ".": [4],
+      ",": [3, 4],
+      "-": [2, 3],
+      "=": [1, 2, 3, 4],
+      "+": [0, 2, 3, 5],
+      "!": [0, 1, 2, 4],
+      "?": [0, 1, 3, 4],
+      ":": [1, 4],
+      ";": [1, 4, 5],
+      "'": [0],
+      "\"": [0, 1],
+      "(": [1, 2, 3],
+      ")": [2, 3, 4],
+      "[": [0, 2],
+      "]": [3, 5],
+      "<": [1, 3],
+      ">": [2, 4],
+      "/": [0, 2, 4],
+      "\\": [1, 3, 5],
+      "|": [0, 1, 2, 3, 4, 5],
+      "*": [1, 2, 4, 5],
+      "@": [0, 3, 4, 5],
+      "#": [0, 1, 4, 5],
+      "$": [0, 2, 4, 5],
+      "%": [1, 3, 4],
+      "^": [0, 2, 5],
+      "&": [1, 2, 3, 5]
+    };
+
+    function getSpecialMask(ch) {
+      const indices = SPECIAL_MAP[ch] || [2, 3];
+      let mask = 0;
+
+      indices.forEach(i => {
+        mask |= 1 << i;
+      });
+
+      return mask;
+    }
+
+    // --- WORD WRAPPING LAYOUT ---
+    function measureTextChunk(chunk) {
+      let width = 0;
+
+      for (const ch of chunk) {
+        const type = typeOfChar(ch);
+
+        if (type === "newline") continue;
+
+        width += widthOfChar(ch);
+
+        // Add tracking after visible characters, but not after spaces.
+        if (type !== "space") {
+          width += METRICS.tracking;
+        }
+      }
+
+      return width;
+    }
+
+    function pushChunk(items, chunk, startX, y) {
+      let x = startX;
+    
+      for (const ch of chunk) {
+        const type = typeOfChar(ch);
+    
+        if (type === "space") {
+          x += widthOfChar(ch);
+          continue;
+        }
+    
+        const w = widthOfChar(ch);
+    
+        items.push({
+          ch,
+          type,
+          x,
+          y,
+          width: w
+        });
+    
+        x += w + METRICS.tracking;
+      }
+    
+      return x;
+    }
+
+    function layoutText(text, maxWidth) {
+  const items = [];
+  let x = 0;
+  let y = 0;
+  let maxW = 0;
+
+  const lh =
+    METRICS.glyphHeight +
+    METRICS.lineGap +
+    (showHints.checked ? METRICS.hintGap + METRICS.hintHeight : 0);
+
+  const lines = text.split("\n");
+
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
+
+    // If word wrap is OFF, render the line exactly as typed.
+    // Only manual Enter/newline creates a new line.
+    if (!wordWrap.checked) {
+      x = 0;
+
+      for (const ch of line) {
+        const type = typeOfChar(ch);
+
+        if (type === "space") {
+          x += widthOfChar(ch);
+          continue;
+        }
+
+        const w = widthOfChar(ch);
+
+        items.push({
+          ch,
+          type,
+          x,
+          y,
+          width: w
+        });
+
+        x += w + METRICS.tracking;
+      }
+
+      maxW = Math.max(maxW, x);
+
+      if (lineIndex < lines.length - 1) {
+        y += lh;
+      }
+
+      continue;
+    }
+
+    // If word wrap is ON, keep whole words together.
+    const chunks = line.match(/\S+|\s+/g) || [];
+
+    for (const chunk of chunks) {
+      const isSpaces = /^\s+$/.test(chunk);
+      const chunkWidth = measureTextChunk(chunk);
+
+      if (isSpaces && x === 0) {
+        continue;
+      }
+
+      if (x === 0 || x + chunkWidth <= maxWidth) {
+        x = pushChunk(items, chunk, x, y);
+        continue;
+      }
+
+      maxW = Math.max(maxW, x);
+      x = 0;
+      y += lh;
+
+      if (isSpaces) {
+        continue;
+      }
+
+      if (chunkWidth > maxWidth) {
+        for (const ch of chunk) {
+          const w = widthOfChar(ch);
+
+          if (x > 0 && x + w > maxWidth) {
+            maxW = Math.max(maxW, x);
+            x = 0;
+            y += lh;
+          }
+
+          x = pushChunk(items, ch, x, y);
+        }
+      } else {
+        x = pushChunk(items, chunk, x, y);
+      }
+    }
+
+    maxW = Math.max(maxW, x);
+
+    if (lineIndex < lines.length - 1) {
+      x = 0;
+      y += lh;
+    }
+  }
+
+  return {
+    items,
+    width: Math.max(maxW, x),
+    height: y + METRICS.glyphHeight + (showHints.checked ? 30 : 0)
+  };
+    }
+
+
+    // --- DOM RENDERING ---
+    function renderDisplay() {
+      stage.innerHTML = "";
+      stage.classList.toggle("glow-only", glowOnly.checked);
+
+      const text = input.value;
+
+      if (!text) {
+        stage.innerHTML = `<p class="empty-state">Type something to begin...</p>`;
+        stage.style.height = "";
+        return;
+      }
+
+      // Reset width first so switching modes recalculates correctly
+    stage.style.width = wordWrap.checked ? "100%" : "max-content";
+    
+    const maxWidth = wordWrap.checked ? stage.clientWidth || 900 : Infinity;
+    const layout = layoutText(text, maxWidth);
+    
+    stage.style.width = wordWrap.checked ? "100%" : layout.width + "px";
+    stage.style.height = layout.height + "px";
+
+      layout.items.forEach(item => {
+        const wrap = document.createElement("div");
+
+        wrap.className = "glyph-wrap";
+        wrap.style.left = item.x + "px";
+        wrap.style.top = item.y + "px";
+        wrap.style.width = item.width + "px";
+
+        const container = document.createElement("div");
+
+        if (item.type === "alpha") {
+          container.className = "alpha-container";
+
+          const val = item.ch.toUpperCase().charCodeAt(0) - 64;
+
+          [1, 2, 3, 4, 5, 6, 7].forEach(n => {
+            const seg = document.createElement("div");
+
+            seg.className = `seg-alpha ${[1, 6, 7].includes(n) ? "h-alpha" : "v-alpha"} as-${n}`;
+
+            if (val & (1 << (n - 1))) {
+              seg.classList.add("active");
+              seg.style.animationDelay = `-${Math.random() * 7}s`;
+            }
+
+            container.appendChild(seg);
+          });
+        } else if (item.type === "num") {
+          container.className = "num-container";
+
+          const mask = getDigitMask(item.ch);
+
+          [1, 2, 3, 4, 5].forEach(n => {
+            const seg = document.createElement("div");
+
+            seg.className = `seg-num ${n === 3 ? "" : "diag"} ns-${n}`;
+
+            if (mask & (1 << (n - 1))) {
+              seg.classList.add("active");
+              seg.style.animationDelay = `-${Math.random() * 7}s`;
+            }
+
+            container.appendChild(seg);
+          });
+        } else if (item.type === "special") {
+          container.className = "special-container";
+
+          const mask = getSpecialMask(item.ch);
+
+          for (let n = 0; n < 6; n++) {
+            const seg = document.createElement("div");
+
+            seg.className = `seg-spec sp-stack ss-${n}`;
+
+            if (mask & (1 << n)) {
+              seg.classList.add("active");
+              seg.style.animationDelay = `-${Math.random() * 7}s`;
+            }
+
+            container.appendChild(seg);
+          }
+        }
+
+        wrap.appendChild(container);
+
+        if (showHints.checked) {
+          const hint = document.createElement("div");
+          let hintCls = "char-hint";
+
+          if (item.type === "num") hintCls += " num";
+          if (item.type === "special") hintCls += " spec";
+
+          hint.className = hintCls;
+          hint.textContent = item.ch.toUpperCase();
+
+          wrap.appendChild(hint);
+        }
+
+        stage.appendChild(wrap);
+      });
+    }
+
+    // --- CANVAS DRAWING HELPERS ---
+    function polygon(ctx, points) {
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i][0], points[i][1]);
+      }
+
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawLitShape(ctx, on, color, glow, drawFn) {
+      if (!on && glowOnly.checked) {
+        return;
+      }
+    
+      ctx.save();
+    
+      ctx.globalAlpha = on ? 1 : 0.48;
+      ctx.fillStyle = on ? color : "#1f1f1f";
+    
+      if (on) {
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 12;
+      }
+    
+      drawFn();
+    
+      ctx.restore();
+    }
+
+    function drawH(ctx, x, y, w, h, on, color, glow) {
+      drawLitShape(ctx, on, color, glow, () => {
+        polygon(ctx, [
+          [x + w * 0.1, y],
+          [x + w * 0.9, y],
+          [x + w, y + h * 0.5],
+          [x + w * 0.9, y + h],
+          [x + w * 0.1, y + h],
+          [x, y + h * 0.5]
+        ]);
+      });
+    }
+
+    function drawV(ctx, x, y, w, h, on, color, glow) {
+      drawLitShape(ctx, on, color, glow, () => {
+        polygon(ctx, [
+          [x, y + h * 0.1],
+          [x + w * 0.5, y],
+          [x + w, y + h * 0.1],
+          [x + w, y + h * 0.9],
+          [x + w * 0.5, y + h],
+          [x, y + h * 0.9]
+        ]);
+      });
+    }
+
+    function drawRotated(ctx, x, y, w, h, deg, poly, on, color, glow) {
+      drawLitShape(ctx, on, color, glow, () => {
+        ctx.save();
+
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate(deg * Math.PI / 180);
+
+        polygon(
+          ctx,
+          poly.map(([px, py]) => [
+            px * w - w / 2,
+            py * h - h / 2
+          ])
+        );
+
+        ctx.restore();
+      });
+    }
+
+    function drawAlphaCanvas(ctx, x, y, ch) {
+      const val = ch.toUpperCase().charCodeAt(0) - 64;
+      const on = b => (val & (1 << (b - 1))) !== 0;
+
+      const c = "#ffaa00";
+      const g = "rgba(255,170,0,0.85)";
+
+      drawH(ctx, x + 11, y + 0, 38, 8, on(6), c, g);
+      drawV(ctx, x + 0, y + 6, 8, 38, on(4), c, g);
+      drawV(ctx, x + 52, y + 6, 8, 38, on(5), c, g);
+      drawH(ctx, x + 11, y + 46, 38, 8, on(7), c, g);
+      drawV(ctx, x + 0, y + 56, 8, 38, on(2), c, g);
+      drawV(ctx, x + 52, y + 56, 8, 38, on(3), c, g);
+      drawH(ctx, x + 11, y + 92, 38, 8, on(1), c, g);
+    }
+
+    function drawNumberCanvas(ctx, x, y, numStr) {
+      const mask = getDigitMask(numStr);
+      const on = b => (mask & (1 << (b - 1))) !== 0;
+
+      const c = "#00f2ff";
+      const g = "rgba(0,242,255,0.85)";
+
+      const topPoly = [
+        [0, 0],
+        [1, 0],
+        [0.85, 1],
+        [0.15, 1]
+      ];
+
+      const bottomPoly = [
+        [0.15, 0],
+        [0.85, 0],
+        [1, 1],
+        [0, 1]
+      ];
+
+      drawRotated(ctx, x - 2, y + 22, 50, 8, -45, topPoly, on(1), c, g);
+      drawRotated(ctx, x + 32, y + 22, 50, 8, 45, topPoly, on(2), c, g);
+      drawH(ctx, x + 15, y + 46, 50, 8, on(3), c, g);
+      drawRotated(ctx, x - 2, y + 70, 50, 8, 45, bottomPoly, on(4), c, g);
+      drawRotated(ctx, x + 32, y + 70, 50, 8, -45, bottomPoly, on(5), c, g);
+    }
+
+    function drawSpecialCanvas(ctx, x, y, ch) {
+      const mask = getSpecialMask(ch);
+      const on = b => (mask & (1 << b)) !== 0;
+
+      const c = "#e0e0e0";
+      const g = "rgba(224,224,224,0.85)";
+
+      for (let i = 0; i < 6; i++) {
+        drawH(ctx, x + 8, y + 6 + i * 16, 24, 8, on(i), c, g);
+      }
+    }
+
+    // --- CANVAS GENERATION CORE ---
+    function generateCanvas(transparent = false) {
+      const text = input.value;
+
+      if (!text) {
+        return null;
+      }
+
+      const maxWidth = wordWrap.checked ? stage.clientWidth || 900 : Infinity;
+      const layout = layoutText(text, maxWidth);
+      const pad = METRICS.padding;
+      const scale = parseInt(exportScaleSelect.value, 10);
+
+      const canvas = document.createElement("canvas");
+
+      canvas.width = Math.ceil((layout.width + pad * 2) * scale);
+      canvas.height = Math.ceil((layout.height + pad * 2) * scale);
+
+      const ctx = canvas.getContext("2d");
+
+      ctx.scale(scale, scale);
+
+      if (!transparent) {
+        ctx.fillStyle = "#050505";
+        ctx.fillRect(0, 0, layout.width + pad * 2, layout.height + pad * 2);
+      }
+
+      layout.items.forEach(item => {
+        const x = pad + item.x;
+        const y = pad + item.y;
+
+        if (item.type === "alpha") {
+          drawAlphaCanvas(ctx, x, y, item.ch);
+        } else if (item.type === "num") {
+          drawNumberCanvas(ctx, x, y, item.ch);
+        } else if (item.type === "special") {
+          drawSpecialCanvas(ctx, x, y, item.ch);
+        }
+
+        if (showHints.checked) {
+          ctx.save();
+
+          ctx.font = "11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle =
+            item.type === "num"
+              ? "#00f2ff"
+              : item.type === "special"
+                ? "#e0e0e0"
+                : "#ffaa00";
+
+          ctx.fillText(item.ch.toUpperCase(), x + item.width / 2, y + 115);
+
+          ctx.restore();
+        }
+      });
+
+      return canvas;
+    }
+
+    // --- EXPORT / COPY ACTIONS ---
+    exportBtn.addEventListener("click", () => {
+      const canvas = generateCanvas(bgTransparent.checked);
+
+      if (!canvas) return;
+
+      const link = document.createElement("a");
+
+      link.download = `kowi-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    copyBtn.addEventListener("click", () => {
+      const canvas = generateCanvas(bgTransparent.checked);
+
+      if (!canvas) return;
+
+      canvas.toBlob(async blob => {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "image/png": blob
+            })
+          ]);
+
+          copyBtn.textContent = "Copied!";
+          copyBtn.style.color = "#00f2ff";
+          copyBtn.style.borderColor = "rgba(0, 242, 255, 0.4)";
+
+          setTimeout(() => {
+            copyBtn.textContent = "Copy Image";
+            copyBtn.style.color = "";
+            copyBtn.style.borderColor = "";
+          }, 2000);
+        } catch (err) {
+          alert("Copy failed. Your browser might not support copying images via script.");
+        }
+      }, "image/png");
+    });
+
+    input.addEventListener("input", renderDisplay);
+    showHints.addEventListener("change", renderDisplay);
+    glowOnly.addEventListener("change", renderDisplay);
+
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      renderDisplay();
+      input.focus();
+    });
+
+    window.addEventListener("resize", renderDisplay);
+    wordWrap.addEventListener("change", () => {
+          stage.style.width = "";
+          stage.style.height = "";
+          renderDisplay();
+        });
+
+    input.value = "Kowi-26";
+    renderDisplay();
+  </script>
+</body>
+</html>
